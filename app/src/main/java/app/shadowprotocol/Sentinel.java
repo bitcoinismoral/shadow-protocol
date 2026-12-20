@@ -97,12 +97,13 @@ public class Sentinel extends Service {
                 .putString("last_breach", breached.toString())
                 .putLong("last_breach_at", System.currentTimeMillis()).apply();
 
-        boolean auto = Radios.autoSever(this);
+        boolean silent = Radios.silentBlackout(this);         // night or store: always sever, never buzz
+        boolean auto = silent || Radios.autoSever(this);
         if (auto) {
             Radios.sever(this);
             h.postDelayed(() -> last = Radios.state(this), 1500);
         }
-        if (Radios.alerts(this)) {
+        if (Radios.alerts(this) && !silent) {
             Vibrator v = getSystemService(Vibrator.class);
             if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 120, 80, 120, 80, 400}, -1));
             PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),

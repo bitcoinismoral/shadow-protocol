@@ -28,6 +28,12 @@ final class Radios {
     static boolean isDark(Context c) { return prefs(c).getBoolean("dark", false); }
     static boolean alerts(Context c) { return prefs(c).getBoolean("alerts", true); }
     static boolean autoSever(Context c) { return prefs(c).getBoolean("auto", false); }
+    /** Who started the current blackout: "manual" (GO DARK) or "night" (the schedule). */
+    static String origin(Context c) { return prefs(c).getString("origin", "manual"); }
+    static boolean nightBlackout(Context c) { return isDark(c) && "night".equals(origin(c)); }
+    static boolean storeBlackout(Context c) { return isDark(c) && "store".equals(origin(c)); }
+    /** Blackouts that should sever silently and not buzz: night and store. */
+    static boolean silentBlackout(Context c) { return nightBlackout(c) || storeBlackout(c); }
 
     static boolean canWriteSecure(Context c) {
         return c.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED;
@@ -88,8 +94,11 @@ final class Radios {
     // ---------- switching ----------
 
     /** Severs every radio we are allowed to touch. Remembers what was on so RECONNECT can restore it. */
-    static void goDark(Context c) {
+    static void goDark(Context c) { goDark(c, "manual"); }
+
+    static void goDark(Context c, String origin) {
         SharedPreferences.Editor e = prefs(c).edit();
+        e.putString("origin", origin);
         if (!isDark(c)) {
             e.putBoolean("prev_bt", bt(c))
              .putBoolean("prev_wifi", wifi(c))

@@ -20,7 +20,7 @@ import java.util.Random;
  *  EXPAND   grid glitches back out of the centre
  */
 public class ShadowView extends View {
-    interface Listener { void onMain(); void onToggleAlerts(); void onToggleAuto(); }
+    interface Listener { void onMain(); void onToggleAlerts(); void onToggleAuto(); void onToggleNight(); void onStore(); }
 
     enum Mode { IDLE, COLLAPSE, DARK, EXPAND }
 
@@ -38,7 +38,8 @@ public class ShadowView extends View {
     private Listener listener;
 
     boolean[] radios = new boolean[6];
-    boolean alerts = true, auto = false, granted = true;
+    boolean alerts = true, auto = false, granted = true, night = true, nightDark = false, storeDark = false;
+    long storeLeft = 0;
     int breaches;
     String lastBreach = "";
 
@@ -210,6 +211,14 @@ public class ShadowView extends View {
         text.setTextSize(r * 0.06f); text.setColor(granted ? DIM : RED); text.setAlpha(255);
         c.drawText(granted ? "// radios exposed" : "// GPS+SCAN need grant", cx, cy - r * 0.58f, text);
 
+        // STORE pill (one-tap digital bubble for shops)
+        float sw = r * 0.46f, sh = r * 0.11f, sy = cy - r * 0.45f;
+        line.setColor(CYAN); line.setAlpha(255); line.setStrokeWidth(2);
+        android.graphics.RectF pill = new android.graphics.RectF(cx - sw, sy - sh, cx + sw, sy + sh);
+        c.drawRoundRect(pill, sh, sh, line);
+        text.setTextSize(r * 0.07f); text.setColor(CYAN); text.setAlpha(255);
+        c.drawText("STORE MODE", cx, sy + r * 0.025f, text);
+
         // button
         float br = r * 0.30f, pulse = 0.5f + 0.5f * (float) Math.sin(now / 300.0);
         fill.setColor(Color.BLACK); fill.setAlpha(235);
@@ -248,6 +257,8 @@ public class ShadowView extends View {
         c.drawText("ALERTS " + (alerts ? "ON" : "OFF"), cx - r * 0.25f, y, text);
         text.setColor(auto ? MAGENTA : DIM);
         c.drawText("AUTO-SEVER " + (auto ? "ON" : "OFF"), cx + r * 0.27f, y, text);
+        text.setColor(night ? CYAN : DIM);
+        c.drawText("NIGHT 23-07 " + (night ? "ON" : "OFF"), cx, y + r * 0.10f, text);
     }
 
     private void drawDark(Canvas c, float w, float h, float cx, float cy, float r, long now) {
@@ -259,7 +270,10 @@ public class ShadowView extends View {
         glitchText(c, "BLACKOUT", cx, cy - r * 0.40f, r * 0.17f, MAGENTA, twitch ? 2f : 0.2f);
         glitchText(c, "ENGAGED", cx, cy - r * 0.23f, r * 0.17f, MAGENTA, twitch ? 2f : 0.2f);
         text.setTextSize(r * 0.075f); text.setColor(CYAN); text.setAlpha(twitch ? 120 : 230);
-        c.drawText("corp net severed", cx, cy - r * 0.08f, text);
+        String sub = nightDark ? "night mode · until 07:00"
+                : storeDark ? ("store bubble · " + (storeLeft >= 60 ? (storeLeft / 60) + "h " + (storeLeft % 60) + "m" : storeLeft + "m") + " left")
+                : "corp net severed";
+        c.drawText(sub, cx, cy - r * 0.08f, text);
 
         // reconnect button
         float br = r * 0.17f;
@@ -287,9 +301,13 @@ public class ShadowView extends View {
         float btnY = mode == Mode.DARK ? cy + r * 0.13f : cy;
         float btnR = mode == Mode.DARK ? r * 0.17f : r * 0.30f;
         float toggleY = mode == Mode.DARK ? cy + r * 0.80f : cy + r * 0.72f;
-        if (Math.hypot(x - cx, y - btnY) < btnR * 1.25f) {
+        if (mode == Mode.IDLE && Math.abs(y - (cy - r * 0.45f)) < r * 0.12f && Math.abs(x - cx) < r * 0.48f) {
+            listener.onStore();
+        } else if (Math.hypot(x - cx, y - btnY) < btnR * 1.25f) {
             listener.onMain();
-        } else if (Math.abs(y - toggleY) < r * 0.10f) {
+        } else if (y > toggleY + r * 0.05f && y < toggleY + r * 0.17f) {
+            listener.onToggleNight();
+        } else if (Math.abs(y - toggleY) < r * 0.06f) {
             if (x < cx) listener.onToggleAlerts(); else listener.onToggleAuto();
         }
         return true;

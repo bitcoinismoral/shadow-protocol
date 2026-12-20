@@ -19,6 +19,14 @@ No internet permission. No accounts. Nothing leaves the watch.
 
 **Sentinel:** while blackout is engaged, a foreground service watches every radio. If one reactivates without you, the watch buzzes and posts `⚠ BREACH: WIFI`. With **AUTO-SEVER** on, it kills the radio again. Blackout survives a reboot.
 
+## Night blackout
+
+Goes dark every night at **23:00** and reconnects at **07:00**. Overnight breaches are severed silently (no buzz). If anything tried to come back, a quiet note in the morning says how many times. Tap **RECONNECT** during the night and it stays connected until the next night. A blackout you started yourself with GO DARK is never undone by the morning reconnect.
+
+## Store mode
+
+Tap **STORE MODE** before walking into a shop: the watch goes dark for **2 hours** so in-store Bluetooth and Wi-Fi beacons have nothing to track, then reconnects by itself. It can't jam or block anyone else's radios (that's illegal); it only silences your own.
+
 ## What it does *not* do
 
 * It can't stop other devices from scanning. It stops **your watch** from emitting Bluetooth advertisements, Wi-Fi probe requests and location fixes.

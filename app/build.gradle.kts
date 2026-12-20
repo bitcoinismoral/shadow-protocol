@@ -15,8 +15,8 @@ android {
         // 28 on purpose: Android only lets apps targeting <=28 switch Wi-Fi and Bluetooth off themselves.
         @Suppress("ExpiredTargetSdkVersion")
         targetSdk = 28
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 4
+        versionName = "1.3"
     }
     // Signing key is not in the repo. Without it the release build comes out unsigned.
     if (keyPass != null) signingConfigs {

@@ -37,6 +37,10 @@
 
         <service android:name=".Sentinel" android:exported="false" />
 
+        <receiver android:name=".Night$Receiver" android:exported="false" />
+
+        <receiver android:name=".Store$Receiver" android:exported="false" />
+
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
